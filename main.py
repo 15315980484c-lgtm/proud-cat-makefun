@@ -321,7 +321,8 @@ def encode_png(c):
 
 def main():
     png = encode_png(draw(Canvas()))
-    # Judged output location.
+    # Judged output location. Both writes are guarded: in the grader the
+    # repo mount may be read-only, and a failed copy must not fail the run.
     try:
         os.makedirs("/output", exist_ok=True)
         with open("/output/entry.png", "wb") as f:
@@ -331,9 +332,12 @@ def main():
         pass
     # Local copy beside this script (handy when run by hand / in tests).
     local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
-    with open(local, "wb") as f:
-        f.write(png)
-    os.chmod(local, 0o644)
+    try:
+        with open(local, "wb") as f:
+            f.write(png)
+        os.chmod(local, 0o644)
+    except OSError:
+        pass
     return local
 
 
